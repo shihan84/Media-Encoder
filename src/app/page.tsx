@@ -150,31 +150,31 @@ export default function Dashboard() {
 
   const getStatusColor = (status: Channel['status']) => {
     switch (status) {
-      case 'running': return 'bg-green-500'
-      case 'stopped': return 'bg-gray-500'
-      case 'error': return 'bg-red-500'
-      case 'starting': return 'bg-yellow-500'
-      default: return 'bg-gray-500'
+      case 'running': return 'aws-status-running'
+      case 'stopped': return 'aws-status-stopped'
+      case 'error': return 'aws-status-error'
+      case 'starting': return 'aws-status-starting'
+      default: return 'aws-status-stopped'
     }
   }
 
   const getStatusIcon = (status: Channel['status']) => {
     switch (status) {
-      case 'running': return <CheckCircle className="h-4 w-4 text-green-500" />
-      case 'stopped': return <Square className="h-4 w-4 text-gray-500" />
-      case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
-      case 'starting': return <Activity className="h-4 w-4 text-yellow-500" />
-      default: return <Square className="h-4 w-4 text-gray-500" />
+      case 'running': return <CheckCircle className="h-4 w-4 text-emerald-400" />
+      case 'stopped': return <Square className="h-4 w-4 text-gray-400" />
+      case 'error': return <AlertCircle className="h-4 w-4 text-red-400" />
+      case 'starting': return <Activity className="h-4 w-4 text-amber-400" />
+      default: return <Square className="h-4 w-4 text-gray-400" />
     }
   }
 
   const getInputIcon = (type: Channel['inputType']) => {
     switch (type) {
-      case 'rtmp': return <Radio className="h-4 w-4" />
-      case 'udp': return <Wifi className="h-4 w-4" />
-      case 'http': return <Server className="h-4 w-4" />
-      case 'srt': return <Wifi className="h-4 w-4" />
-      default: return <Radio className="h-4 w-4" />
+      case 'rtmp': return <Radio className="h-4 w-4 text-orange-400" />
+      case 'udp': return <Wifi className="h-4 w-4 text-orange-400" />
+      case 'http': return <Server className="h-4 w-4 text-orange-400" />
+      case 'srt': return <Wifi className="h-4 w-4 text-orange-400" />
+      default: return <Radio className="h-4 w-4 text-orange-400" />
     }
   }
 
@@ -187,23 +187,26 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background dark">
       {/* Header */}
-      <header className="border-b">
+      <header className="aws-header">
         <div className="flex h-16 items-center px-6">
           <div className="flex items-center space-x-4">
-            <Video className="h-8 w-8 text-primary" />
+            <div className="relative w-8 h-8">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg aws-glow"></div>
+              <Video className="h-5 w-5 text-white absolute top-1.5 left-1.5" />
+            </div>
             <div>
-              <h1 className="text-xl font-semibold">MediaLive Encoder</h1>
-              <p className="text-sm text-muted-foreground">Professional Live Streaming Platform</p>
+              <h1 className="text-xl font-semibold text-white">AWS Elemental MediaLive</h1>
+              <p className="text-sm text-gray-300">Professional Live Video Encoding</p>
             </div>
           </div>
           <div className="ml-auto flex items-center space-x-4">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="aws-button-secondary">
               <Settings className="h-4 w-4 mr-2" />
               Settings
             </Button>
-            <Button size="sm">
+            <Button size="sm" className="aws-button-primary">
               <Plus className="h-4 w-4 mr-2" />
               New Channel
             </Button>
@@ -213,63 +216,93 @@ export default function Dashboard() {
 
       <div className="p-6">
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="channels">Channels</TabsTrigger>
-            <TabsTrigger value="scte35">SCTE-35</TabsTrigger>
-            <TabsTrigger value="inputs">Inputs</TabsTrigger>
-            <TabsTrigger value="outputs">Outputs</TabsTrigger>
-            <TabsTrigger value="profiles">Profiles</TabsTrigger>
+          <TabsList className="aws-card inline-flex p-1 rounded-lg">
+            <TabsTrigger 
+              value="overview" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              Overview
+            </TabsTrigger>
+            <TabsTrigger 
+              value="channels" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              Channels
+            </TabsTrigger>
+            <TabsTrigger 
+              value="scte35" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              SCTE-35
+            </TabsTrigger>
+            <TabsTrigger 
+              value="inputs" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              Inputs
+            </TabsTrigger>
+            <TabsTrigger 
+              value="outputs" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              Outputs
+            </TabsTrigger>
+            <TabsTrigger 
+              value="profiles" 
+              className="data-[state=active]:aws-tab-active text-gray-300 hover:text-white rounded-md px-4 py-2 text-sm font-medium transition-all"
+            >
+              Profiles
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <Card>
+              <Card className="aws-stats-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Channels</CardTitle>
-                  <Activity className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium text-gray-300">Active Channels</CardTitle>
+                  <Activity className="h-4 w-4 text-orange-500" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stats.activeChannels}</div>
-                  <p className="text-xs text-muted-foreground">
+                  <div className="text-2xl font-bold text-white">{stats.activeChannels}</div>
+                  <p className="text-xs text-gray-400">
                     of {stats.totalChannels} total channels
                   </p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="aws-stats-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">CPU Usage</CardTitle>
-                  <Server className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium text-gray-300">CPU Usage</CardTitle>
+                  <Server className="h-4 w-4 text-orange-500" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stats.cpuUsage.toFixed(1)}%</div>
-                  <Progress value={stats.cpuUsage} className="mt-2" />
+                  <div className="text-2xl font-bold text-white">{stats.cpuUsage.toFixed(1)}%</div>
+                  <Progress value={stats.cpuUsage} className="mt-2 h-2 aws-progress-bar" />
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="aws-stats-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Memory Usage</CardTitle>
-                  <Server className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium text-gray-300">Memory Usage</CardTitle>
+                  <Server className="h-4 w-4 text-orange-500" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stats.memoryUsage.toFixed(1)}%</div>
-                  <Progress value={stats.memoryUsage} className="mt-2" />
+                  <div className="text-2xl font-bold text-white">{stats.memoryUsage.toFixed(1)}%</div>
+                  <Progress value={stats.memoryUsage} className="mt-2 h-2 aws-progress-bar" />
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="aws-stats-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Viewers</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-medium text-gray-300">Total Viewers</CardTitle>
+                  <Users className="h-4 w-4 text-orange-500" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">
+                  <div className="text-2xl font-bold text-white">
                     {channels.reduce((sum, channel) => sum + channel.viewers, 0).toLocaleString()}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-gray-400">
                     across all channels
                   </p>
                 </CardContent>
@@ -280,10 +313,10 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Channels List */}
               <div className="lg:col-span-2">
-                <Card>
+                <Card className="aws-card">
                   <CardHeader>
-                    <CardTitle>Live Channels</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="text-white">Live Channels</CardTitle>
+                    <CardDescription className="text-gray-300">
                       Manage and monitor your streaming channels
                     </CardDescription>
                   </CardHeader>
@@ -291,13 +324,13 @@ export default function Dashboard() {
                     <ScrollArea className="h-[600px]">
                       <div className="space-y-4">
                         {channels.map((channel) => (
-                          <Card key={channel.id} className="p-4">
+                          <Card key={channel.id} className="aws-card p-4">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-4">
-                                <div className={`w-3 h-3 rounded-full ${getStatusColor(channel.status)}`} />
+                                <div className={`w-3 h-3 rounded-full ${getStatusColor(channel.status)}`}></div>
                                 <div>
-                                  <h3 className="font-medium">{channel.name}</h3>
-                                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                                  <h3 className="font-medium text-white">{channel.name}</h3>
+                                  <div className="flex items-center space-x-2 text-sm text-gray-300">
                                     <div className="flex items-center space-x-1">
                                       {getInputIcon(channel.inputType)}
                                       <span className="uppercase">{channel.inputType}</span>
@@ -313,9 +346,9 @@ export default function Dashboard() {
                                 <div className="text-right">
                                   <div className="flex items-center space-x-2">
                                     {getStatusIcon(channel.status)}
-                                    <span className="text-sm capitalize">{channel.status}</span>
+                                    <span className="text-sm capitalize text-gray-300">{channel.status}</span>
                                   </div>
-                                  <div className="text-sm text-muted-foreground">
+                                  <div className="text-sm text-gray-400">
                                     {channel.viewers.toLocaleString()} viewers
                                   </div>
                                 </div>
@@ -324,6 +357,7 @@ export default function Dashboard() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => console.log('Toggle channel', channel.id)}
+                                    className="aws-button-secondary"
                                   >
                                     {channel.status === 'running' ? (
                                       <Square className="h-4 w-4" />
@@ -331,13 +365,13 @@ export default function Dashboard() {
                                       <Play className="h-4 w-4" />
                                     )}
                                   </Button>
-                                  <Button variant="outline" size="sm">
+                                  <Button variant="outline" size="sm" className="aws-button-secondary">
                                     <Settings className="h-4 w-4" />
                                   </Button>
                                 </div>
                               </div>
                             </div>
-                            <div className="mt-2 text-sm text-muted-foreground">
+                            <div className="mt-2 text-sm text-gray-400">
                               Uptime: {channel.uptime} • Last updated: {new Date(channel.lastUpdated).toLocaleString()}
                             </div>
                           </Card>
@@ -350,69 +384,69 @@ export default function Dashboard() {
 
               {/* System Info */}
               <div className="space-y-6">
-                <Card>
+                <Card className="aws-card">
                   <CardHeader>
-                    <CardTitle>Network Traffic</CardTitle>
+                    <CardTitle className="text-white">Network Traffic</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between text-sm text-gray-300">
                         <span>Inbound</span>
                         <span>{stats.networkIn.toFixed(1)} Mbps</span>
                       </div>
-                      <Progress value={(stats.networkIn / 200) * 100} className="mt-1" />
+                      <Progress value={(stats.networkIn / 200) * 100} className="mt-1 h-2 aws-progress-bar" />
                     </div>
                     <div>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between text-sm text-gray-300">
                         <span>Outbound</span>
                         <span>{stats.networkOut.toFixed(1)} Mbps</span>
                       </div>
-                      <Progress value={(stats.networkOut / 500) * 100} className="mt-1" />
+                      <Progress value={(stats.networkOut / 500) * 100} className="mt-1 h-2 aws-progress-bar" />
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="aws-card">
                   <CardHeader>
-                    <CardTitle>Quick Actions</CardTitle>
+                    <CardTitle className="text-white">Quick Actions</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
-                    <Button className="w-full" variant="outline">
+                    <Button className="w-full aws-button-secondary">
                       <Plus className="h-4 w-4 mr-2" />
                       Create New Channel
                     </Button>
-                    <Button className="w-full" variant="outline">
+                    <Button className="w-full aws-button-secondary">
                       <Settings className="h-4 w-4 mr-2" />
                       Global Settings
                     </Button>
-                    <Button className="w-full" variant="outline">
+                    <Button className="w-full aws-button-secondary">
                       <Activity className="h-4 w-4 mr-2" />
                       View Logs
                     </Button>
                   </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="aws-card">
                   <CardHeader>
-                    <CardTitle>System Status</CardTitle>
+                    <CardTitle className="text-white">System Status</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
                       <div className="flex justify-between">
-                        <span className="text-sm">Encoder Service</span>
-                        <Badge variant="outline" className="bg-green-50 text-green-700">
+                        <span className="text-sm text-gray-300">Encoder Service</span>
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                           Running
                         </Badge>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm">Web Interface</span>
-                        <Badge variant="outline" className="bg-green-50 text-green-700">
+                        <span className="text-sm text-gray-300">Web Interface</span>
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                           Running
                         </Badge>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm">Database</span>
-                        <Badge variant="outline" className="bg-green-50 text-green-700">
+                        <span className="text-sm text-gray-300">Database</span>
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                           Connected
                         </Badge>
                       </div>
@@ -424,51 +458,55 @@ export default function Dashboard() {
           </TabsContent>
 
           <TabsContent value="channels">
-            <ChannelManager />
+            <div className="aws-card rounded-lg p-6">
+              <ChannelManager />
+            </div>
           </TabsContent>
 
           <TabsContent value="scte35">
-            <SCTE35Manager channels={scte35Channels} />
+            <div className="aws-card rounded-lg p-6">
+              <SCTE35Manager channels={scte35Channels} />
+            </div>
           </TabsContent>
 
           <TabsContent value="inputs">
-            <Card>
+            <Card className="aws-card">
               <CardHeader>
-                <CardTitle>Input Sources</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white">Input Sources</CardTitle>
+                <CardDescription className="text-gray-300">
                   Configure input sources for your streams
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">Input management coming soon...</p>
+                <p className="text-gray-400">Input management coming soon...</p>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="outputs">
-            <Card>
+            <Card className="aws-card">
               <CardHeader>
-                <CardTitle>Output Destinations</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white">Output Destinations</CardTitle>
+                <CardDescription className="text-gray-300">
                   Configure output destinations for your streams
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">Output management coming soon...</p>
+                <p className="text-gray-400">Output management coming soon...</p>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="profiles">
-            <Card>
+            <Card className="aws-card">
               <CardHeader>
-                <CardTitle>Encoding Profiles</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-white">Encoding Profiles</CardTitle>
+                <CardDescription className="text-gray-300">
                   Configure encoding profiles and transcoding settings
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground">Encoding profile management coming soon...</p>
+                <p className="text-gray-400">Encoding profile management coming soon...</p>
               </CardContent>
             </Card>
           </TabsContent>
