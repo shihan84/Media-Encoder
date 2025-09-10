@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import ChannelManager from '@/components/ChannelManager'
 import SCTE35Manager from '@/components/SCTE35Manager'
+import InputManager from '@/components/InputManager'
+import OutputManager from '@/components/OutputManager'
 
 interface Channel {
   id: string
@@ -470,31 +472,15 @@ export default function Dashboard() {
           </TabsContent>
 
           <TabsContent value="inputs">
-            <Card className="aws-card">
-              <CardHeader>
-                <CardTitle className="text-white">Input Sources</CardTitle>
-                <CardDescription className="text-gray-300">
-                  Configure input sources for your streams
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-400">Input management coming soon...</p>
-              </CardContent>
-            </Card>
+            <div className="aws-card rounded-lg p-6">
+              <InputManager />
+            </div>
           </TabsContent>
 
           <TabsContent value="outputs">
-            <Card className="aws-card">
-              <CardHeader>
-                <CardTitle className="text-white">Output Destinations</CardTitle>
-                <CardDescription className="text-gray-300">
-                  Configure output destinations for your streams
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-400">Output management coming soon...</p>
-              </CardContent>
-            </Card>
+            <div className="aws-card rounded-lg p-6">
+              <OutputManager />
+            </div>
           </TabsContent>
 
           <TabsContent value="profiles">
