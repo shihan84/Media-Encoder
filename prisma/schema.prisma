@@ -13,20 +13,239 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Main streaming channel
+model Channel {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  status          ChannelStatus @default(STOPPED)
+  inputId         String
+  outputId        String
+  encodingProfileId String
+  scte35Enabled   Boolean  @default(false)
+  autoStart       Boolean  @default(false)
+  maxViewers      Int?     @default(10000)
+  priority        Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  startedAt       DateTime?
+  stoppedAt       DateTime?
+
+  // Relations
+  input           Input            @relation(fields: [inputId], references: [id], onDelete: Cascade)
+  output          Output           @relation(fields: [outputId], references: [id], onDelete: Cascade)
+  encodingProfile EncodingProfile  @relation(fields: [encodingProfileId], references: [id], onDelete: Cascade)
+  scte35Config    SCTE35Config?   @relation
+  logs            ChannelLog[]
+  statistics      ChannelStatistic[]
+  
+  @@map("channels")
+}
+
+// Input configuration
+model Input {
+  id           String   @id @default(cuid())
+  name         String
+  type         InputType
+  url          String?
+  host         String?
+  port         Int?
+  streamKey    String?
+  username     String?
+  password     String?
+  backupUrl    String?
+  bufferSize   Int      @default(1024)
+  timeout      Int      @default(30)
+  retryCount   Int      @default(3)
+  retryDelay   Int      @default(5)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  channels     Channel[]
+  
+  @@map("inputs")
+}
+
+// Output configuration
+model Output {
+  id           String   @id @default(cuid())
+  name         String
+  type         OutputType
+  url          String?
+  host         String?
+  port         Int?
+  streamName   String?
+  username     String?
+  password     String?
+  directory    String?
+  baseUrl      String?
+  segmentTime  Int      @default(10)
+  playlistSize Int      @default(6)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  channels     Channel[]
+  
+  @@map("outputs")
+}
+
+// Encoding profile with transcoding settings
+model EncodingProfile {
+  id                String   @id @default(cuid())
+  name              String
+  description       String?
+  videoCodec        String   @default("h264")
+  videoBitrate      Int      @default(2500)
+  videoWidth        Int?
+  videoHeight       Int?
+  videoFramerate    Int      @default(30)
+  videoGopSize      Int      @default(60)
+  videoProfile      String   @default("high")
+  videoPreset       String   @default("medium")
+  audioCodec        String   @default("aac")
+  audioBitrate      Int      @default(128)
+  audioSampleRate   Int      @default(44100)
+  audioChannels     Int      @default(2)
+  adaptiveBitrate   Boolean  @default(true)
+  variants          Json?    // Store adaptive bitrate variants
+  hardwareAcceleration Boolean @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  channels          Channel[]
+  
+  @@map("encoding_profiles")
+}
+
+// SCTE-35 configuration for ad insertion
+model SCTE35Config {
+  id              String   @id @default(cuid())
+  channelId       String   @unique
+  enabled         Boolean  @default(true)
+  passthrough     Boolean  @default(true)
+  spliceInsert    Boolean  @default(true)
+  timeSignal      Boolean  @default(true)
+  segmentation    Boolean  @default(true)
+  preroll         Int      @default(0)
+  postroll        Int      @default(0)
+  customEvents    Json?    // Store custom SCTE-35 event configurations
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  
+  @@map("scte35_configs")
+}
+
+// Channel logging
+model ChannelLog {
+  id        String   @id @default(cuid())
+  channelId String
+  level     LogLevel @default(INFO)
+  message   String
+  source    String?  @default("encoder")
+  metadata  Json?    // Additional log data
+  createdAt DateTime @default(now())
+
+  // Relations
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  
+  @@map("channel_logs")
+}
+
+// Channel statistics for monitoring
+model ChannelStatistic {
+  id           String   @id @default(cuid())
+  channelId    String
+  viewers      Int      @default(0)
+  bitrateIn    Float    @default(0)
+  bitrateOut   Float    @default(0)
+  cpuUsage     Float    @default(0)
+  memoryUsage  Float    @default(0)
+  networkIn    Float    @default(0)
+  networkOut   Float    @default(0)
+  uptime       Int      @default(0)  // in seconds
+  errors       Int      @default(0)
+  metadata     Json?    // Additional stats
+  timestamp    DateTime @default(now())
+
+  // Relations
+  channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  
+  @@map("channel_statistics")
+}
+
+// System-wide statistics
+model SystemStatistic {
+  id           String   @id @default(cuid())
+  cpuUsage     Float    @default(0)
+  memoryUsage  Float    @default(0)
+  diskUsage    Float    @default(0)
+  networkIn    Float    @default(0)
+  networkOut   Float    @default(0)
+  uptime       Int      @default(0)  // in seconds
+  activeChannels Int    @default(0)
+  totalChannels Int    @default(0)
+  totalViewers Int      @default(0)
+  timestamp    DateTime @default(now())
+  
+  @@map("system_statistics")
+}
+
+// User management (keeping the original User model for authentication)
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
+  role      UserRole @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  @@map("users")
 }
 
-model Post {
-  id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// Enums
+enum ChannelStatus {
+  STOPPED
+  STARTING
+  RUNNING
+  STOPPING
+  ERROR
+  RESTARTING
+}
+
+enum InputType {
+  RTMP
+  UDP
+  HTTP
+  SRT
+  RTSP
+  FILE
+}
+
+enum OutputType {
+  HLS
+  DASH
+  RTMP
+  SRT
+  FILE
+  UDP_MULTICAST
+}
+
+enum LogLevel {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+  FATAL
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
 }
